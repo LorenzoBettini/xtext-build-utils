@@ -19,10 +19,21 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
+				<dependencies>
+					<dependency>
+						<groupId>org.eclipse.xtext</groupId>
+						<artifactId>org.eclipse.xtext.xtext.generator.dependencies</artifactId>
+						<version>${xtextVersion}</version>
+					</dependency>
+				</dependencies>
 				<executions>
 					<execution>
 						<id>mwe2Launcher</id>
 						<phase>generate-sources</phase>
+						<configuration>
+							<includePluginDependencies>true</includePluginDependencies>
+							<includeProjectDependencies>false</includeProjectDependencies>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
@@ -126,21 +137,6 @@
 		<dependency>
 			<groupId>org.eclipse.xtext</groupId>
 			<artifactId>org.eclipse.xtext.xbase</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.xtext</groupId>
-			<artifactId>org.eclipse.xtext.xtext.generator</artifactId>
-			<optional>true</optional>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.emf</groupId>
-			<artifactId>org.eclipse.emf.mwe2.launch</artifactId>
-			<optional>true</optional>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.xtext</groupId>
-			<artifactId>xtext-antlr-generator</artifactId>
-			<optional>true</optional>
 		</dependency>
 	</dependencies>
 </project>
