@@ -2,6 +2,10 @@
 
 This page describes each release's noteworthy improvements and possible required manual changes to be applied.
 
+## 0.27.0
+
+* Xtext 2.45.0, MWE2 2.28.0, Eclipse 2026-12
+
 ## 0.26.0
 
 * Java 25
