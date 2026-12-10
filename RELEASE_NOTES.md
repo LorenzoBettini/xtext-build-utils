@@ -2,6 +2,11 @@
 
 This page describes each release's noteworthy improvements and possible required manual changes to be applied.
 
+## 0.27.0
+
+* Xtext 2.45.0, MWE2 2.28.0, Eclipse 2026-12
+* The example DSL POMs declare the Xtext generator dependencies under `exec-maven-plugin` and use the plugin classpath for MWE2 generation, matching the Xtext project wizard.
+
 ## 0.26.0
 
 * Java 25
