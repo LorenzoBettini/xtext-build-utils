@@ -19,6 +19,7 @@ jobs:
     strategy:
       matrix:
         os: ['macos-latest', 'windows-latest']
+        java: [ 25 ]
       fail-fast: false
     runs-on: ${{ matrix.os }}
 
@@ -30,28 +31,18 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v6.3.0
       with:
-        java-version: 25
+        java-version: ${{ matrix.java }}
         distribution: temurin
     - name: Restore cache
       uses: actions/cache/restore@v6
-      id: m2cache # note the cache id, see below for cache-hit
+      id: m2cache
       with:
         path: |
           ~/.m2
           !~/.m2/**/*lorenzobettini*
-        key: ${{ runner.os }}-m2-build-${{ hashFiles('**/pom.xml', '**/*.target') }}
+        key: ${{ runner.os }}-m2-java-${{ matrix.java }}-${{ hashFiles('**/pom.xml', '**/*.target', '**/.mvn/extensions.xml') }}
         restore-keys: |
-          ${{ runner.os }}-m2-build-
-    - name: Set Maven offline option in Unix
-      run: |
-        echo "maven_arguments='--offline'" >> $GITHUB_ENV
-      # note the use of the id 'm2cache'
-      if: steps.m2cache.outputs.cache-hit == 'true' && runner.os != 'Windows'
-    - name: Set Maven offline option in Windows
-      run: |
-        echo "maven_arguments='--offline'" | Out-File -FilePath $env:GITHUB_ENV -Append
-      # In Windows the syntax for setting environment variable is different
-      if: steps.m2cache.outputs.cache-hit == 'true' && runner.os == 'Windows'
+          ${{ runner.os }}-m2-java-${{ matrix.java }}-
     - name: Set up Maven
       uses: stCarolas/setup-maven@v5
       with:
@@ -59,35 +50,33 @@ jobs:
     - name: Show version
       run: mvn --version
     - name: Run Tycho Test Language using our POMs
-      run: mvn ${{ env.maven_arguments }} -f testlanguages/tychotestlanguage/io.github.lorenzobettini.tychotestlanguage.parent/pom.xml clean verify
+      run: mvn -f testlanguages/tychotestlanguage/io.github.lorenzobettini.tychotestlanguage.parent/pom.xml clean verify
     - name: Run it again without source code generation (MWE2 and Xtend are skipped)
-      run: mvn ${{ env.maven_arguments }} -f testlanguages/tychotestlanguage/io.github.lorenzobettini.tychotestlanguage.parent/pom.xml clean verify -DskipMWE2 -DskipXtend
+      run: mvn -f testlanguages/tychotestlanguage/io.github.lorenzobettini.tychotestlanguage.parent/pom.xml clean verify -DskipMWE2 -DskipXtend
     - name: Run Pure Maven Test Language using our POMs (with JaCoCo)
       run: >
          mvn
-         ${{ env.maven_arguments }}
          -f testlanguages/maventestlanguage/io.github.lorenzobettini.maventestlanguage.parent/pom.xml
          clean verify
          -Pjacoco
     - name: Run it again without source code generation (MWE2 and Xtend are skipped)
-      run: mvn ${{ env.maven_arguments }} -f testlanguages/maventestlanguage/io.github.lorenzobettini.maventestlanguage.parent/pom.xml clean verify -DskipMWE2 -DskipXtend
+      run: mvn -f testlanguages/maventestlanguage/io.github.lorenzobettini.maventestlanguage.parent/pom.xml clean verify -DskipMWE2 -DskipXtend
     - name: Run Xbase Tycho Language using our POMs (with JaCoCo)
       run: >
          mvn
-         ${{ env.maven_arguments }}
          -f testlanguages/tychoxbasetestlanguage/io.github.lorenzobettini.tychoxbasetestlanguage.parent/pom.xml
          clean verify
          -Pjacoco
     - name: Run Tycho POMless Language using our POMs
-      run: mvn ${{ env.maven_arguments }} -f testlanguages/tychopomlesstestlanguage/io.github.lorenzobettini.tychopomlesstestlanguage.parent/pom.xml clean verify
+      run: mvn -f testlanguages/tychopomlesstestlanguage/io.github.lorenzobettini.tychopomlesstestlanguage.parent/pom.xml clean verify
     - name: Save cache
       uses: actions/cache/save@v6
-      if: always()
+      if: always() && steps.m2cache.outputs.cache-hit != 'true'
       with:
         path: |
           ~/.m2
           !~/.m2/**/*lorenzobettini*
-        key: ${{ runner.os }}-m2-java-${{ matrix.java }}-${{ hashFiles('**/pom.xml', '**/*.target') }}
+        key: ${{ steps.m2cache.outputs.cache-primary-key }}
     - name: Archive Test Results
       uses: actions/upload-artifact@v7
       if: always()
